@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eid Mubarak Tahia! ✨</title>
+    <style>
+        :root {
+            --primary-gold: #d4af37;
+            --deep-blue: #0f172a;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--deep-blue);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* Important for fireworks canvas */
+            color: white;
+            position: relative;
+        }
+
+        /* Fireworks Canvas */
+        #fireworksCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* Sits behind the card */
+            pointer-events: none; /* Allows interactions to pass through to the card */
+        }
+
+        /* Animated Moon Background */
+        .moon {
+            position: absolute;
+            top: 10%;
+            right: 10%;
+            width: 80px;
+            height: 80px;
+            background: #f1f5f9;
+            border-radius: 50%;
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.3);
+            z-index: 1000;
+            animation: slowPulse 5s infinite ease-in-out;
+        }
+
+        .card-container {
+            position: relative;
+            z-index: 10; /* Important: Sits in front of the moon and fireworks */
+            width: 90%;
+            max-width: 400px;
+            padding: 40px 20px;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 1.5s ease-out;
+            transition: all 0.3s ease;
+        }
+
+        .card-container:hover {
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.4);
+        }
+
+        h1 {
+            color: var(--primary-gold);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.6);
+        }
+
+        .recipient {
+            font-size: 1.8rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            display: block;
+        }
+
+        p {
+            line-height: 1.6;
+            color: #cbd5e1;
+            margin-bottom: 30px;
+        }
+
+        .decoration {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes slowPulse {
+            0%, 100% { box-shadow: 0 0 40px rgba(255, 255, 255, 0.3); }
+            50% { box-shadow: 0 0 60px rgba(255, 255, 255, 0.5); }
+        }
+
+        /* Mobile Specific Tweaks */
+        @media (max-width: 480px) {
+            h1 { font-size: 2rem; }
+            .recipient { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="fireworksCanvas"></canvas>
+
+    <div class="moon"></div>
+
+    <div class="card-container">
+        <div class="decoration">🌙 ✨</div>
+        <h1>Eid Mubarak</h1>
+        <span class="recipient">Tahia Yeasmin</span>
+        <p>
+            May this blessed day light up your life with joy, 
+            prosperity, and boundless happiness. Wishing you and 
+            your loved ones a truly spectacular celebration!
+        </p>
+        <div class="end">
+            With love and best wishes
+            <div class="na">
+                <span style="color: var(--primary-gold); font-weight: bold;">Lopa Yeasmin</span>
+            </div> <hr style="width: 200px; border: 1px solid var(--primary-gold); margin: 20px auto;">
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', function() {
+            const canvas = document.getElementById('fireworksCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            // Firework Particle Class
+            class Particle {
+                constructor(x, y, color) {
+                    this.x = x;
+                    this.y = y;
+                    this.color = color;
+                    this.angle = Math.random() * Math.PI * 2;
+                    // Creates an upward trajectory simulation
+                    this.speed = Math.random() * 4 + 2; 
+                    this.vx = Math.cos(this.angle) * this.speed;
+                    this.vy = Math.sin(this.angle) * this.speed;
+                    this.gravity = 0.04;
+                    this.friction = 0.98;
+                    this.alpha = 1;
+                    // Controls decay rate (fade)
+                    this.decay = Math.random() * 0.015 + 0.01; 
+                }
+
+                update() {
+                    this.vx *= this.friction;
+                    this.vy *= this.friction;
+                    this.vy += this.gravity;
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    this.alpha -= this.decay;
+                }
+
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.beginPath();
+                    // Draw small star/particle
+                    ctx.arc(this.x, this.y, 1.5, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.shadowColor = this.color;
+                    ctx.shadowBlur = 10;
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            class Firework {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = height;
+                    // Target height: higher on desktop, lower on mobile
+                    this.targetY = Math.random() * (height * 0.5);
+                    this.speed = Math.random() * 2 + 5; // Launch speed
+                    this.angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.2; // Straight up with slight variance
+                    this.vx = Math.cos(this.angle) * this.speed;
+                    this.vy = Math.sin(this.angle) * this.speed;
+                    this.exploded = false;
+                    this.particles = [];
+                    this.color = `hsl(${Math.random() * 360}, 100%, 70%)`; // Vivid colors
+                }
+
+                update() {
+                    if (!this.exploded) {
+                        this.x += this.vx;
+                        this.y += this.vy;
+                        
+                        // Burst if slow enough near target, or reached target
+                        if (this.vy >= -1 || this.y <= this.targetY) {
+                            this.exploded = true;
+                            this.burst();
+                        }
+                    } else {
+                        // Update remaining particles
+                        for (let i = this.particles.length - 1; i >= 0; i--) {
+                            this.particles[i].update();
+                            if (this.particles[i].alpha <= 0) {
+                                this.particles.splice(i, 1);
+                            }
+                        }
+                    }
+                }
+
+                draw() {
+                    if (!this.exploded) {
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                        ctx.fillStyle = this.color;
+                        ctx.fill();
+                    } else {
+                        // Draw burst particles
+                        this.particles.forEach(p => p.draw());
+                    }
+                }
+
+                burst() {
+                    const particleCount = 70; // Particles per burst
+                    for (let i = 0; i < particleCount; i++) {
+                        this.particles.push(new Particle(this.x, this.y, this.color));
+                    }
+                }
+            }
+
+            const fireworks = [];
+            // Track mouse to allow manually launching fireworks on click/tap
+            const mouse = { x: 0, y: 0 };
+            window.addEventListener('click', function(e) {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+                const f = new Firework();
+                f.x = mouse.x; // Start directly at mouse horizontally
+                f.y = height; // Still launch from bottom
+                f.targetY = mouse.y; // Explode where clicked
+                fireworks.push(f);
+            });
+
+
+            function animate() {
+                // Creates the trailing effect by slightly coloring the background
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.15)'; 
+                ctx.fillRect(0, 0, width, height);
+
+                // Add random automatic fireworks
+                if (Math.random() < 0.05) { // 5% chance per frame
+                    fireworks.push(new Firework());
+                }
+
+                for (let i = fireworks.length - 1; i >= 0; i--) {
+                    fireworks[i].update();
+                    fireworks[i].draw();
+                    
+                    // Clean up finished fireworks
+                    if (fireworks[i].exploded && fireworks[i].particles.length === 0) {
+                        fireworks.splice(i, 1);
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        });
+    </script>
+</body>
+</html>
